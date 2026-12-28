@@ -549,7 +549,7 @@ fetch(URL_+(signup?'/auth/v1/signup':'/auth/v1/token?grant_type=password'),{meth
 .then(function(r){return r.json().then(function(d){return{ok:r.ok,d:d}})})
 .then(function(x){go.disabled=false;
 if(!x.ok){msg(x.d.msg||x.d.error_description||x.d.message||'Something went wrong.');return}
-if(x.d.refresh_token){try{localStorage.setItem('bs_email',email);localStorage.setItem(SK,JSON.stringify(x.d))}catch(err){}L.style.display='none';msg('')}
+if(x.d.refresh_token){try{localStorage.setItem('bs_email',email);localStorage.setItem(SK,JSON.stringify(x.d))}catch(err){}L.style.display='none';msg('');if(window.bsSync)window.bsSync()}
 else{sw.click();msg('Check your email to confirm, then log in.')}})
 .catch(function(){go.disabled=false;msg('No connection. Check your internet and try again.')})});
 })();
@@ -1262,4 +1262,58 @@ function vOv(){if(!M)return;const v=vdef();vfilter();$('#vc').value=v.c;$('#vs')
 const so=$('#vso');so.hidden=!v.strip;if(v.strip)so.innerHTML=stripHtml();
 const lg=$('#vlg');lg.hidden=!v.logo;const ic=document.querySelector('link[rel~="icon"]');if(ic&&!$('#vli').src)$('#vli').src=ic.href}
 show('home');
-</script></body></html>
+</script><script id="cloud-sync">
+(function(){
+var U='https://qltgaujpedlorhxhehak.supabase.co',K='sb_publishable_1AceQGmXdloxdCNPuTRMgg_SeeoIKWL';
+var write=window.put,timer,busy=false,again=false,warned=false;
+function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}}
+function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+window.put=function(a){
+var old={},now={},d=get('bs_dirty',{});db().forEach(function(m){old[m.id]=JSON.stringify(m)});
+var r=write(a);if(!r)return r;
+a.forEach(function(m){now[m.id]=1;if(old[m.id]!==JSON.stringify(m))d[m.id]='up'});
+Object.keys(old).forEach(function(id){if(!now[id])d[id]='del'});
+set('bs_dirty',d);later();return r};
+function later(){clearTimeout(timer);timer=setTimeout(sync,3000)}
+async function session(){
+var s=get('bs_sb_session',null);if(!s||!s.refresh_token)return null;
+if(!s.expires_at||s.expires_at*1000<Date.now()+60000){
+var r=await fetch(U+'/auth/v1/token?grant_type=refresh_token',{method:'POST',headers:{apikey:K,'Content-Type':'application/json'},body:JSON.stringify({refresh_token:s.refresh_token})});
+if(!r.ok)throw new Error('Please tap Lock and log in again.');
+s=await r.json();set('bs_sb_session',s)}
+return s}
+async function api(s,path,method,body){
+var r=await fetch(U+'/rest/v1/matches'+path,{method:method||'GET',headers:{apikey:K,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body&&JSON.stringify(body)});
+if(!r.ok)throw new Error('Online save failed ('+r.status+').');
+return method?null:r.json()}
+async function sync(){
+if(busy){again=true;return}busy=true;
+try{
+var s=await session();if(!s){busy=false;return}
+var uid=s.user.id,owner=get('bs_owner',null);
+if(owner&&owner!==uid){set('mc_backup_'+owner,db());write(get('mc_backup_'+uid,[]));set('bs_dirty',{});set('bs_synced',{});M=null}
+set('bs_owner',uid);
+var rows=[],page;do{page=await api(s,'?select=id,data&order=id&limit=200&offset='+rows.length);rows=rows.concat(page)}while(page.length===200);
+var d=get('bs_dirty',{}),seen=get('bs_synced',{}),cloud={},local={},changed=false;
+rows.forEach(function(x){cloud[x.id]=x.data});
+db().forEach(function(m){local[m.id]=m});
+Object.keys(cloud).forEach(function(id){if(!d[id]&&JSON.stringify(local[id])!==JSON.stringify(cloud[id])){local[id]=cloud[id];changed=true}});
+Object.keys(local).forEach(function(id){if(!cloud[id]&&!d[id]){if(seen[id]){delete local[id];changed=true}else d[id]='up'}});
+if(changed){write(Object.values(local));if(M&&local[M.id])M=local[M.id];home()}
+var sent=Object.assign({},d);
+for(var id in sent){
+if(sent[id]==='del'){await api(s,'?id=eq.'+encodeURIComponent(id),'DELETE');delete cloud[id]}
+else if(local[id]){await api(s,'?on_conflict=user_id,id','POST',{id:String(id),data:local[id],updated_at:new Date().toISOString()});cloud[id]=local[id]}}
+var latest=get('bs_dirty',{}),after={};db().forEach(function(m){after[m.id]=m});
+for(var k in sent){if(sent[k]==='del'||JSON.stringify(after[k])===JSON.stringify(local[k]))delete latest[k]}
+set('bs_dirty',latest);var ids={};Object.keys(cloud).forEach(function(i){ids[i]=1});set('bs_synced',ids);
+if(warned){warned=false;flash('Matches saved online.')}
+}catch(e){if(!warned){warned=true;flash((e.message||'No connection.')+' Your matches are still on this device.',8000)}}
+busy=false;if(again){again=false;later()}}
+window.bsSync=sync;
+addEventListener('online',sync);
+setInterval(function(){if(Object.keys(get('bs_dirty',{})).length)sync()},30000);
+sync();
+})();
+</script>
+</body></html>
