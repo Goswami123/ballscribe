@@ -537,6 +537,15 @@ function ok(){try{return !!JSON.parse(localStorage.getItem(SK)).refresh_token}ca
 function lock(){try{localStorage.removeItem(SK);localStorage.removeItem('bs_auth_v2')}catch(e){}L.style.display='flex';$('lkp').value='';msg('')}
 window.lockApp=lock;
 if(!ok())L.style.display='flex';
+(function(){var h=new URLSearchParams(location.hash.slice(1)),at=h.get('access_token'),rt=h.get('refresh_token'),er=h.get('error_description');
+if(!at&&!er)return;
+history.replaceState(null,'',location.pathname+location.search);
+if(er){msg(er);return}
+if(ok()||!rt)return;
+msg('Email confirmed. Logging you in...');
+fetch(URL_+'/auth/v1/user',{headers:{apikey:KEY,Authorization:'Bearer '+at}}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(u){
+try{localStorage.setItem('bs_email',u.email);localStorage.setItem(SK,JSON.stringify({access_token:at,refresh_token:rt,expires_at:+h.get('expires_at')||0,user:u}))}catch(e){}
+L.style.display='none';msg('');if(window.bsSync)window.bsSync()}).catch(function(){msg('Email confirmed. Please log in.')})})();
 $('lkeye').addEventListener('click',function(){var i=$('lkp'),sh=i.type==='password';i.type=sh?'text':'password';this.style.opacity=sh?'.5':'1';this.title=sh?'Hide password':'Show password'});
 var go=document.querySelector('#lkf .go'),sw=$('lksw');
 try{$('lku').value=localStorage.getItem('bs_email')||''}catch(e){}
