@@ -1270,6 +1270,10 @@ function get(k,d){try{return JSON.parse(localStorage.getItem(k))||d}catch(e){ret
 function set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 window.put=function(a){
 var old={},now={},d=get('bs_dirty',{});db().forEach(function(m){old[m.id]=JSON.stringify(m)});
+var tr=get('bs_trial',null);
+if(tr&&!tr.unlimited){var used={};tr.used.concat(Object.keys(old)).forEach(function(i){used[i]=1});
+var fresh=a.filter(function(m){return !used[m.id]});
+if(fresh.length&&Object.keys(used).length+fresh.length>3){setTimeout(function(){M=null;show('home');flash('Free trial is 3 matches. Please upgrade to start a new one.',9000)},0);return false}}
 var r=write(a);if(!r)return r;
 a.forEach(function(m){now[m.id]=1;if(old[m.id]!==JSON.stringify(m))d[m.id]='up'});
 Object.keys(old).forEach(function(id){if(!now[id])d[id]='del'});
@@ -1284,15 +1288,17 @@ s=await r.json();set('bs_sb_session',s)}
 return s}
 async function api(s,path,method,body){
 var r=await fetch(U+'/rest/v1/matches'+path,{method:method||'GET',headers:{apikey:K,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json',Prefer:'resolution=merge-duplicates,return=minimal'},body:body&&JSON.stringify(body)});
-if(!r.ok)throw new Error('Online save failed ('+r.status+').');
+if(!r.ok){var x=await r.text();throw new Error(x.indexOf('TRIAL_LIMIT')>-1?'TRIAL_LIMIT':'Online save failed ('+r.status+').')}
 return method?null:r.json()}
 async function sync(){
 if(busy){again=true;return}busy=true;
 try{
 var s=await session();if(!s){busy=false;return}
 var uid=s.user.id,owner=get('bs_owner',null);
-if(owner&&owner!==uid){set('mc_backup_'+owner,db());write(get('mc_backup_'+uid,[]));set('bs_dirty',{});set('bs_synced',{});M=null}
+if(owner&&owner!==uid){set('mc_backup_'+owner,db());write(get('mc_backup_'+uid,[]));set('bs_dirty',{});set('bs_synced',{});set('bs_trial',null);M=null}
 set('bs_owner',uid);
+var st=await fetch(U+'/rest/v1/rpc/trial_status',{method:'POST',headers:{apikey:K,Authorization:'Bearer '+s.access_token,'Content-Type':'application/json'},body:'{}'});
+if(st.ok)set('bs_trial',await st.json());
 var rows=[],page;do{page=await api(s,'?select=id,data&order=id&limit=200&offset='+rows.length);rows=rows.concat(page)}while(page.length===200);
 var d=get('bs_dirty',{}),seen=get('bs_synced',{}),cloud={},local={},changed=false;
 rows.forEach(function(x){cloud[x.id]=x.data});
@@ -1303,7 +1309,8 @@ if(changed){write(Object.values(local));if(M&&local[M.id])M=local[M.id];home()}
 var sent=Object.assign({},d);
 for(var id in sent){
 if(sent[id]==='del'){await api(s,'?id=eq.'+encodeURIComponent(id),'DELETE');delete cloud[id]}
-else if(local[id]){await api(s,'?on_conflict=user_id,id','POST',{id:String(id),data:local[id],updated_at:new Date().toISOString()});cloud[id]=local[id]}}
+else if(local[id]){try{await api(s,'?on_conflict=user_id,id','POST',{id:String(id),data:local[id],updated_at:new Date().toISOString()});cloud[id]=local[id]}
+catch(err){if(err.message!=='TRIAL_LIMIT')throw err;delete sent[id];flash('Free trial is 3 matches. Please upgrade to start a new one.',9000)}}}
 var latest=get('bs_dirty',{}),after={};db().forEach(function(m){after[m.id]=m});
 for(var k in sent){if(sent[k]==='del'||JSON.stringify(after[k])===JSON.stringify(local[k]))delete latest[k]}
 set('bs_dirty',latest);var ids={};Object.keys(cloud).forEach(function(i){ids[i]=1});set('bs_synced',ids);
