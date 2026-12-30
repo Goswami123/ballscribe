@@ -1334,31 +1334,29 @@ sync();
 </script>
 <script id="pricing">
 (function(){
-var P={INR:['India',199,1999],GBP:['United Kingdom',4.99,49],EUR:['Europe (euro)',5.99,59],AUD:['Australia',8.99,89],NZD:['New Zealand',9.99,99],ZAR:['South Africa',99,999],AED:['UAE',22,220],PKR:['Pakistan',699,6999],BDT:['Bangladesh',299,2999],LKR:['Sri Lanka',799,7999],NPR:['Nepal',319,3199],USD:['Other countries (US dollar)',6,60]};
-function guess(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
-var m={'Asia/Kolkata':'INR','Asia/Calcutta':'INR','Europe/London':'GBP','Pacific/Auckland':'NZD','Pacific/Chatham':'NZD','Africa/Johannesburg':'ZAR','Asia/Dubai':'AED','Asia/Karachi':'PKR','Asia/Dhaka':'BDT','Asia/Colombo':'LKR','Asia/Kathmandu':'NPR','Asia/Katmandu':'NPR'};
-if(m[z])return m[z];if(z.indexOf('Australia/')===0)return 'AUD';
-if(/^Europe\/(Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Bratislava|Ljubljana|Luxembourg|Malta|Riga|Tallinn|Vilnius|Zagreb|Sofia)$/.test(z))return 'EUR';return 'USD'}
-function el(tag,css,text){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;return e}
-var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer','Pricing');
-var bg=el('div','position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.75);display:none;align-items:center;justify-content:center;padding:16px');
-var box=el('div','background:#fff;color:#0f2a5c;border-radius:14px;padding:22px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:center');
-var sel=el('select','width:100%;padding:8px;margin:12px 0');
-Object.keys(P).forEach(function(c){var o=el('option','',P[c][0]+' - '+c);o.value=c;sel.appendChild(o)});
-var mo=el('div','font-size:26px;font-weight:700;margin:6px 0'),yr=el('div','font-size:18px;margin-bottom:14px');
-var X={INR:[799,7999,3999,29999],GBP:[15,149,62,620],EUR:[18,180,75,750],AUD:[28,280,119,1190],NZD:[32,320,129,1290],ZAR:[349,3490,1399,13990],AED:[69,690,289,2890],PKR:[2799,27999,11999,119999],BDT:[1199,11999,4999,49999],LKR:[2999,29999,12999,129999],NPR:[1279,12799,6399,47999],USD:[19,190,79,790]};
-var more=el('div','margin-bottom:14px;text-align:left');
-function money(n,c){return new Intl.NumberFormat('en',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',minimumFractionDigits:n%1?2:0}).format(n)+' '+c}
-function draw(){var c=sel.value;mo.textContent=money(P[c][1],c)+' / month';yr.textContent='or '+money(P[c][2],c)+' / year';
-more.textContent='';[['Academy or club (up to 5 users)',0],['Professional team (up to 15 users)',2]].forEach(function(r){var d=el('div','border-top:1px solid #dde3ee;padding:8px 0');d.appendChild(el('div','font-weight:700',r[0]));d.appendChild(el('div','',money(X[c][r[1]],c)+' / month or '+money(X[c][r[1]+1],c)+' / year'));d.appendChild(el('div','font-size:12px;color:#667','Contact us'));more.appendChild(d)});
-var E={INR:[99,1499],GBP:[2.49,37],EUR:[2.99,44],AUD:[4.49,67],NZD:[4.99,74],ZAR:[49,749],AED:[11,165],PKR:[349,5249],BDT:[149,2249],LKR:[399,5999],NPR:[159,2399],USD:[3,45]};
-[['Pay per match (one report)',money(E[c][0],c)+' per match','A report for a single match, without a subscription.'],['Founder offer (first 10 customers, one person)',money(E[c][1],c)+' / year','The one-person plan at a lower yearly price for our first 10 customers, in return for their feedback.'],['Tournament pass (one team, up to 15 users)','Quoted by event length','For one tournament only. Pay once and use it until the tournament ends. A longer event costs more.'],['Custom plan (more than 15 users)','Contact us','For leagues and associations. Tell us how many users and what you need, and we will give you a price.']].forEach(function(r){var d=el('div','border-top:1px solid #dde3ee;padding:8px 0');d.appendChild(el('div','font-weight:700',r[0]));d.appendChild(el('div','',r[1]));d.appendChild(el('div','font-size:12px;color:#667',r[2]));more.appendChild(d)})}
-var soon=el('button','width:100%;padding:10px;border:0;border-radius:8px;background:#c9d3e6;color:#33415c','Payments coming soon');soon.disabled=true;
-var close=el('button','margin-top:12px;border:0;background:none;color:#1a4f9c;cursor:pointer','Close');
-[el('h3','margin:0','BallScribe plans'),el('div','margin-top:6px','First 3 matches free'),sel,el('div','font-weight:700','One person'),mo,yr,soon,more,close].forEach(function(x){box.appendChild(x)});
-bg.appendChild(box);document.body.appendChild(btn);document.body.appendChild(bg);
-sel.value='INR';sel.style.display='none';draw();
-btn.onclick=function(){bg.style.display='flex'};close.onclick=function(){bg.style.display='none'};
+var css='#prc{position:fixed;inset:0;z-index:100000;background:#0a1124;color:#eaf0ff;display:none;overflow:auto;padding:24px 16px}'+
+'#prc .w{max-width:980px;margin:0 auto}#prc h2{margin:0;text-align:center;font-size:28px;color:#fff}#prc .s{text-align:center;color:#9fb0d6;margin:6px 0 22px}'+
+'#prc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}'+
+'#prc .c{display:flex;flex-direction:column;background:#141d36;border:1px solid #2a3760;border-radius:18px;padding:22px}'+
+'#prc .top{background:linear-gradient(180deg,#141d36,#1c3d75);border-color:#4d8dff}'+
+'#prc .c b{font-size:18px}#prc .u{color:#9fb0d6;font-size:13px;margin:4px 0 16px}#prc .p{font-size:34px;font-weight:700}#prc .p span{font-size:14px;font-weight:400;color:#9fb0d6}#prc .y{color:#cbd8f5;margin:2px 0 16px;font-size:14px}'+
+'#prc button{border:0;border-radius:24px;padding:11px;background:#2b7cff;color:#fff;font-weight:600}#prc button:disabled{background:#33415f;color:#aebbd8}'+
+'#prc ul{list-style:none;padding:0;margin:16px 0 0;font-size:14px;line-height:2}#prc li:before{content:"\\2713";color:#5aa2ff;margin-right:10px}'+
+'#prc .m{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}#prc .m .c{padding:16px;font-size:13px}#prc .m .p{font-size:20px;margin:8px 0}#prc .x{display:block;margin:20px auto 0;background:#2a3760}#prc .x{padding:10px 34px}';
+var plans=[['One person','Coach, analyst, scorer or player','\u20b9199','or \u20b91,999 / year',['First 3 matches free','Ball-by-ball match coding','Matches saved online','Export and backup'],1],
+['Academy or club','Up to 5 users','\u20b9799','or \u20b97,999 / year',['Up to 5 users','Ball-by-ball match coding','Matches saved online','Export and backup']],
+['Professional team','Up to 15 users','\u20b93,999','or \u20b929,999 / year',['Up to 15 users','Ball-by-ball match coding','Matches saved online','Export and backup']]];
+var more=[['Pay per match','\u20b999','One match report, without a subscription.'],['Founder offer','\u20b91,499 / year','One person, first 10 customers only, in return for feedback.'],['Tournament pass','Quoted','One team, up to 15 users, for one tournament. Price depends on its length.'],['Custom plan','Contact us','More than 15 users: leagues and associations.']];
+var h='<div class="w"><h2>BallScribe plans</h2><div class="s">Prices in Indian rupees. Start with 3 free matches.</div><div class="g">';
+plans.forEach(function(p){h+='<div class="c'+(p[5]?' top':'')+'"><b>'+p[0]+'</b><div class="u">'+p[1]+'</div><div class="p">'+p[2]+' <span>/ month</span></div><div class="y">'+p[3]+'</div><button disabled>Payments coming soon</button><ul><li>'+p[4].join('</li><li>')+'</li></ul></div>'});
+h+='</div><div class="g m">';
+more.forEach(function(p){h+='<div class="c"><b>'+p[0]+'</b><div class="p">'+p[1]+'</div><div>'+p[2]+'</div></div>'});
+h+='</div><button class="x">Close</button></div>';
+var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
+var bg=document.createElement('div');bg.id='prc';bg.innerHTML=h;
+var btn=document.createElement('button');btn.textContent='Pricing';btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer';
+document.body.appendChild(btn);document.body.appendChild(bg);
+btn.onclick=function(){bg.style.display='block'};bg.querySelector('.x').onclick=function(){bg.style.display='none'};
 })();
 </script>
 </body></html>
