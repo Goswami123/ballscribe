@@ -1342,17 +1342,22 @@ if(/^Europe\/(Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|H
 function el(tag,css,text){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;return e}
 var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer','Pricing');
 var bg=el('div','position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.75);display:none;align-items:center;justify-content:center;padding:16px');
-var box=el('div','background:#fff;color:#0f2a5c;border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center');
+var box=el('div','background:#fff;color:#0f2a5c;border-radius:14px;padding:22px;width:100%;max-width:340px;max-height:90vh;overflow:auto;text-align:center');
 var sel=el('select','width:100%;padding:8px;margin:12px 0');
 Object.keys(P).forEach(function(c){var o=el('option','',P[c][0]+' - '+c);o.value=c;sel.appendChild(o)});
 var mo=el('div','font-size:26px;font-weight:700;margin:6px 0'),yr=el('div','font-size:18px;margin-bottom:14px');
+var X={INR:[799,7999,3999,29999],GBP:[15,149,62,620],EUR:[18,180,75,750],AUD:[28,280,119,1190],NZD:[32,320,129,1290],ZAR:[349,3490,1399,13990],AED:[69,690,289,2890],PKR:[2799,27999,11999,119999],BDT:[1199,11999,4999,49999],LKR:[2999,29999,12999,129999],NPR:[1279,12799,6399,47999],USD:[19,190,79,790]};
+var more=el('div','margin-bottom:14px;text-align:left');
 function money(n,c){return new Intl.NumberFormat('en',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',minimumFractionDigits:n%1?2:0}).format(n)+' '+c}
-function draw(){var c=sel.value;mo.textContent=money(P[c][1],c)+' / month';yr.textContent='or '+money(P[c][2],c)+' / year'}
+function draw(){var c=sel.value;mo.textContent=money(P[c][1],c)+' / month';yr.textContent='or '+money(P[c][2],c)+' / year';
+more.textContent='';[['Academy or club (up to 5 users)',0],['Professional team (up to 15 users)',2]].forEach(function(r){var d=el('div','border-top:1px solid #dde3ee;padding:8px 0');d.appendChild(el('div','font-weight:700',r[0]));d.appendChild(el('div','',money(X[c][r[1]],c)+' / month or '+money(X[c][r[1]+1],c)+' / year'));d.appendChild(el('div','font-size:12px;color:#667','Contact us'));more.appendChild(d)});
+var E={INR:[99,1499],GBP:[2.49,37],EUR:[2.99,44],AUD:[4.49,67],NZD:[4.99,74],ZAR:[49,749],AED:[11,165],PKR:[349,5249],BDT:[149,2249],LKR:[399,5999],NPR:[159,2399],USD:[3,45]};
+[['Pay per match (one report)',money(E[c][0],c)+' per match','A report for a single match, without a subscription.'],['Founder offer (first 10 customers, one person)',money(E[c][1],c)+' / year','The one-person plan at a lower yearly price for our first 10 customers, in return for their feedback.'],['Tournament pass (one team, up to 15 users)','Quoted by event length','For one tournament only. Pay once and use it until the tournament ends. A longer event costs more.'],['Custom plan (more than 15 users)','Contact us','For leagues and associations. Tell us how many users and what you need, and we will give you a price.']].forEach(function(r){var d=el('div','border-top:1px solid #dde3ee;padding:8px 0');d.appendChild(el('div','font-weight:700',r[0]));d.appendChild(el('div','',r[1]));d.appendChild(el('div','font-size:12px;color:#667',r[2]));more.appendChild(d)})}
 var soon=el('button','width:100%;padding:10px;border:0;border-radius:8px;background:#c9d3e6;color:#33415c','Payments coming soon');soon.disabled=true;
 var close=el('button','margin-top:12px;border:0;background:none;color:#1a4f9c;cursor:pointer','Close');
-[el('h3','margin:0','BallScribe - One person'),el('div','margin-top:6px','First 3 matches free'),sel,mo,yr,soon,close].forEach(function(x){box.appendChild(x)});
+[el('h3','margin:0','BallScribe plans'),el('div','margin-top:6px','First 3 matches free'),sel,el('div','font-weight:700','One person'),mo,yr,soon,more,close].forEach(function(x){box.appendChild(x)});
 bg.appendChild(box);document.body.appendChild(btn);document.body.appendChild(bg);
-sel.value=guess();draw();sel.onchange=draw;
+sel.value='INR';sel.style.display='none';draw();
 btn.onclick=function(){bg.style.display='flex'};close.onclick=function(){bg.style.display='none'};
 })();
 </script>
