@@ -1335,28 +1335,28 @@ sync();
 <script id="pricing">
 (function(){
 var css='#prc{position:fixed;inset:0;z-index:100000;background:#0a1124;color:#eaf0ff;display:none;overflow:auto;padding:24px 16px}'+
-'#prc .w{max-width:980px;margin:0 auto}#prc h2{margin:0;text-align:center;font-size:28px;color:#fff}#prc .s{text-align:center;color:#9fb0d6;margin:6px 0 22px}'+
-'#prc .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}'+
-'#prc .c{display:flex;flex-direction:column;background:#141d36;border:1px solid #2a3760;border-radius:18px;padding:22px}'+
-'#prc .top{background:linear-gradient(180deg,#141d36,#1c3d75);border-color:#4d8dff}'+
-'#prc .c b{font-size:18px}#prc .u{color:#9fb0d6;font-size:13px;margin:4px 0 16px}#prc .p{font-size:34px;font-weight:700}#prc .p span{font-size:14px;font-weight:400;color:#9fb0d6}#prc .y{color:#cbd8f5;margin:2px 0 16px;font-size:14px}'+
+'#prc .prc-w{max-width:980px;margin:0 auto}#prc h2{margin:0;text-align:center;font-size:28px;color:#fff}#prc .prc-s{text-align:center;color:#9fb0d6;margin:6px 0 22px}'+
+'#prc .prc-g{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}'+
+'#prc .prc-c{display:flex;flex-direction:column;background:#141d36;border:1px solid #2a3760;border-radius:18px;padding:22px}'+
+'#prc .prc-top{background:linear-gradient(180deg,#141d36,#1c3d75);border-color:#4d8dff}'+
+'#prc .prc-c b{font-size:18px}#prc .prc-u{color:#9fb0d6;font-size:13px;margin:4px 0 16px}#prc .prc-p{font-size:34px;font-weight:700}#prc .prc-p span{font-size:14px;font-weight:400;color:#9fb0d6}#prc .prc-y{color:#cbd8f5;margin:2px 0 16px;font-size:14px}'+
 '#prc button{border:0;border-radius:24px;padding:11px;background:#2b7cff;color:#fff;font-weight:600}#prc button:disabled{background:#33415f;color:#aebbd8}'+
 '#prc ul{list-style:none;padding:0;margin:16px 0 0;font-size:14px;line-height:2}#prc li:before{content:"\\2713";color:#5aa2ff;margin-right:10px}'+
-'#prc .m{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}#prc .m .c{padding:16px;font-size:13px}#prc .m .p{font-size:20px;margin:8px 0}#prc .x{display:block;margin:20px auto 0;background:#2a3760}#prc .x{padding:10px 34px}';
-var plans=[['One person','Coach, analyst, scorer or player','\u20b9199','or \u20b91,999 / year',['First 3 matches free','Ball-by-ball match coding','Matches saved online','Export and backup'],1],
-['Academy or club','Up to 5 users','\u20b9799','or \u20b97,999 / year',['Up to 5 users','Ball-by-ball match coding','Matches saved online','Export and backup']],
-['Professional team','Up to 15 users','\u20b93,999','or \u20b929,999 / year',['Up to 15 users','Ball-by-ball match coding','Matches saved online','Export and backup']]];
+'#prc .prc-m{margin-top:16px;grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}#prc .prc-m .prc-c{padding:16px;font-size:13px}#prc .prc-m .prc-p{font-size:20px;margin:8px 0}#prc .prc-x{display:block;margin:20px auto 0;background:#2a3760}#prc .prc-x{padding:10px 34px}';
+var plans=[['One person','Coach, analyst, scorer or player','\u20b9199','or \u20b91,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup'],1],
+['Academy or club','Up to 5 users','\u20b9799','or \u20b97,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup']],
+['Professional team','Up to 15 users','\u20b93,999','or \u20b929,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup']]];
 var more=[['Pay per match','\u20b999','One match report, without a subscription.'],['Founder offer','\u20b91,499 / year','One person, first 10 customers only, in return for feedback.'],['Tournament pass','Quoted','One team, up to 15 users, for one tournament. Price depends on its length.'],['Custom plan','Contact us','More than 15 users: leagues and associations.']];
-var h='<div class="w"><h2>BallScribe plans</h2><div class="s">Prices in Indian rupees. Start with 3 free matches.</div><div class="g">';
-plans.forEach(function(p){h+='<div class="c'+(p[5]?' top':'')+'"><b>'+p[0]+'</b><div class="u">'+p[1]+'</div><div class="p">'+p[2]+' <span>/ month</span></div><div class="y">'+p[3]+'</div><button disabled>Payments coming soon</button><ul><li>'+p[4].join('</li><li>')+'</li></ul></div>'});
-h+='</div><div class="g m">';
-more.forEach(function(p){h+='<div class="c"><b>'+p[0]+'</b><div class="p">'+p[1]+'</div><div>'+p[2]+'</div></div>'});
-h+='</div><button class="x">Close</button></div>';
+var h='<div class="prc-w"><h2>BallScribe plans</h2><div class="prc-s">Prices in Indian rupees. Start with 3 free matches.</div><div class="prc-g">';
+plans.forEach(function(p){h+='<div class="prc-c'+(p[5]?' prc-top':'')+'"><b>'+p[0]+'</b><div class="prc-u">'+p[1]+'</div><div class="prc-p">'+p[2]+' <span>/ month</span></div><div class="prc-y">'+p[3]+'</div><button disabled>Payments coming soon</button><ul><li>'+p[4].join('</li><li>')+'</li></ul></div>'});
+h+='</div><div class="prc-g prc-m">';
+more.forEach(function(p){h+='<div class="prc-c"><b>'+p[0]+'</b><div class="prc-p">'+p[1]+'</div><div>'+p[2]+'</div></div>'});
+h+='</div><button class="prc-x">Close</button></div>';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var bg=document.createElement('div');bg.id='prc';bg.innerHTML=h;
 var btn=document.createElement('button');btn.textContent='Pricing';btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer';
 document.body.appendChild(btn);document.body.appendChild(bg);
-btn.onclick=function(){bg.style.display='block'};bg.querySelector('.x').onclick=function(){bg.style.display='none'};
+btn.onclick=function(){bg.style.display='block'};bg.querySelector('.prc-x').onclick=function(){bg.style.display='none'};
 })();
 </script>
 </body></html>
