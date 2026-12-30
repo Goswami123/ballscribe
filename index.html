@@ -1346,12 +1346,13 @@ var css='#prc{position:fixed;inset:0;z-index:100000;background:#0a1124;color:#ea
 var plans=[['One person','Coach, analyst, scorer or player','\u20b9199','or \u20b91,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup'],1],
 ['Academy or club','Up to 5 users','\u20b9799','or \u20b97,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup']],
 ['Professional team','Up to 15 users','\u20b93,999','or \u20b929,999 / year',['Unlimited matches','Ball-by-ball match coding','Matches saved online','Export and backup']]];
-var more=[['Pay per match','\u20b999','One match report, without a subscription.'],['Founder offer','\u20b91,499 / year','One person, first 10 customers only, in return for feedback.'],['Tournament pass','Quoted','One team, up to 15 users, for one tournament. Price depends on its length.'],['Custom plan','Contact us','More than 15 users: leagues and associations.']];
+var more=[['Pay per match','\u20b999','per match','One match report, without a subscription.'],['Founder offer','\u20b91,499','per year','One person. First 10 customers only, in return for feedback.'],['Tournament pass','Custom price','one-time payment','One team, up to 15 users, for one tournament.'],['Custom plan','Contact us','priced to your needs','More than 15 users: leagues and associations.']];
 var h='<div class="prc-w"><h2>BallScribe plans</h2><div class="prc-s">Prices in Indian rupees. Start with 3 free matches.</div><div class="prc-g">';
 plans.forEach(function(p){h+='<div class="prc-c'+(p[5]?' prc-top':'')+'"><b>'+p[0]+'</b><div class="prc-u">'+p[1]+'</div><div class="prc-p">'+p[2]+' <span>/ month</span></div><div class="prc-y">'+p[3]+'</div><button disabled>Payments coming soon</button><ul><li>'+p[4].join('</li><li>')+'</li></ul></div>'});
-h+='</div><div class="prc-g prc-m">';
-more.forEach(function(p){h+='<div class="prc-c"><b>'+p[0]+'</b><div class="prc-p">'+p[1]+'</div><div>'+p[2]+'</div></div>'});
+h+='</div><div class="prc-h">Other options</div><div class="prc-g prc-m">';
+more.forEach(function(p){h+='<div class="prc-c"><b>'+p[0]+'</b><div class="prc-p">'+p[1]+'</div><div class="prc-k">'+p[2]+'</div><div class="prc-d">'+p[3]+'</div></div>'});
 h+='</div><button class="prc-x">Close</button></div>';
+css+='#prc .prc-h{margin:28px 0 12px;text-align:center;font-size:18px;color:#fff}#prc .prc-m{margin-top:0}#prc .prc-m .prc-c{align-items:center;text-align:center;padding:20px 16px;border-top:3px solid #4d8dff}#prc .prc-m b{font-size:15px;color:#9fc2ff}#prc .prc-m .prc-p{font-size:26px;margin:10px 0 2px;color:#fff}#prc .prc-k{font-size:12px;color:#9fb0d6;margin-bottom:12px}#prc .prc-d{font-size:13px;line-height:1.6;color:#cbd8f5;border-top:1px solid #2a3760;padding-top:12px;width:100%}';
 var st=document.createElement('style');st.textContent=css;document.head.appendChild(st);
 var bg=document.createElement('div');bg.id='prc';bg.innerHTML=h;
 var btn=document.createElement('button');btn.textContent='Pricing';btn.style.cssText='position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer';
