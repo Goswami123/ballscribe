@@ -1332,4 +1332,28 @@ setInterval(function(){if(Object.keys(get('bs_dirty',{})).length)sync()},30000);
 sync();
 })();
 </script>
+<script id="pricing">
+(function(){
+var P={INR:['India',199,1999],GBP:['United Kingdom',4.99,49],EUR:['Europe (euro)',5.99,59],AUD:['Australia',8.99,89],NZD:['New Zealand',9.99,99],ZAR:['South Africa',99,999],AED:['UAE',22,220],PKR:['Pakistan',699,6999],BDT:['Bangladesh',299,2999],LKR:['Sri Lanka',799,7999],NPR:['Nepal',319,3199],USD:['Other countries (US dollar)',6,60]};
+function guess(){var z='';try{z=Intl.DateTimeFormat().resolvedOptions().timeZone||''}catch(e){}
+var m={'Asia/Kolkata':'INR','Asia/Calcutta':'INR','Europe/London':'GBP','Pacific/Auckland':'NZD','Pacific/Chatham':'NZD','Africa/Johannesburg':'ZAR','Asia/Dubai':'AED','Asia/Karachi':'PKR','Asia/Dhaka':'BDT','Asia/Colombo':'LKR','Asia/Kathmandu':'NPR','Asia/Katmandu':'NPR'};
+if(m[z])return m[z];if(z.indexOf('Australia/')===0)return 'AUD';
+if(/^Europe\/(Paris|Berlin|Madrid|Rome|Amsterdam|Brussels|Vienna|Dublin|Lisbon|Helsinki|Athens|Bratislava|Ljubljana|Luxembourg|Malta|Riga|Tallinn|Vilnius|Zagreb|Sofia)$/.test(z))return 'EUR';return 'USD'}
+function el(tag,css,text){var e=document.createElement(tag);e.style.cssText=css;if(text)e.textContent=text;return e}
+var btn=el('button','position:fixed;left:12px;bottom:12px;z-index:50;padding:8px 14px;border:0;border-radius:20px;background:#0f2a5c;color:#fff;cursor:pointer','Pricing');
+var bg=el('div','position:fixed;inset:0;z-index:100000;background:rgba(5,12,30,.75);display:none;align-items:center;justify-content:center;padding:16px');
+var box=el('div','background:#fff;color:#0f2a5c;border-radius:14px;padding:22px;width:100%;max-width:340px;text-align:center');
+var sel=el('select','width:100%;padding:8px;margin:12px 0');
+Object.keys(P).forEach(function(c){var o=el('option','',P[c][0]+' - '+c);o.value=c;sel.appendChild(o)});
+var mo=el('div','font-size:26px;font-weight:700;margin:6px 0'),yr=el('div','font-size:18px;margin-bottom:14px');
+function money(n,c){return new Intl.NumberFormat('en',{style:'currency',currency:c,currencyDisplay:'narrowSymbol',minimumFractionDigits:n%1?2:0}).format(n)+' '+c}
+function draw(){var c=sel.value;mo.textContent=money(P[c][1],c)+' / month';yr.textContent='or '+money(P[c][2],c)+' / year'}
+var soon=el('button','width:100%;padding:10px;border:0;border-radius:8px;background:#c9d3e6;color:#33415c','Payments coming soon');soon.disabled=true;
+var close=el('button','margin-top:12px;border:0;background:none;color:#1a4f9c;cursor:pointer','Close');
+[el('h3','margin:0','BallScribe - One person'),el('div','margin-top:6px','First 3 matches free'),sel,mo,yr,soon,close].forEach(function(x){box.appendChild(x)});
+bg.appendChild(box);document.body.appendChild(btn);document.body.appendChild(bg);
+sel.value=guess();draw();sel.onchange=draw;
+btn.onclick=function(){bg.style.display='flex'};close.onclick=function(){bg.style.display='none'};
+})();
+</script>
 </body></html>
